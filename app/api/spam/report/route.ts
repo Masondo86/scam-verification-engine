@@ -13,6 +13,23 @@ function hashIp(ip: string): string {
 export async function POST(req: Request) {
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const trimmedSupabaseUrl = supabaseUrl?.trim() ?? '';
+  let parsedSupabaseUrl: URL | null = null;
+  try {
+    if (trimmedSupabaseUrl) parsedSupabaseUrl = new URL(trimmedSupabaseUrl);
+  } catch {
+    // Record only whether parsing succeeded; never log the URL itself.
+  }
+  console.info('[Supabase URL diagnostic: spam-report]', {
+    present: typeof supabaseUrl === 'string',
+    length: supabaseUrl?.length ?? 0,
+    rawStartsWithHttps: supabaseUrl?.startsWith('https://') ?? false,
+    trimmedStartsWithHttps: trimmedSupabaseUrl.startsWith('https://'),
+    urlParses: parsedSupabaseUrl !== null,
+    protocolIsHttpOrHttps: parsedSupabaseUrl
+      ? parsedSupabaseUrl.protocol === 'http:' || parsedSupabaseUrl.protocol === 'https:'
+      : false,
+  });
 
   if (!supabaseUrl || !supabaseKey) {
     console.error('[Spam Report] Missing Supabase credentials');
